@@ -1,0 +1,9 @@
+{
+  "name": "Finanzas, Inversiones & ASTAS",
+  "short_name": "Finanzas ASTAS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}
