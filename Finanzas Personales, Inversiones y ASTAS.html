@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Control Financiero, Inversiones & ASTAS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#162032',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-card {
+            background: rgba(22, 32, 50, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(16, 185, 129, 0.12) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .blue-gradient {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.16) 0%, rgba(16, 185, 129, 0.10) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .emerald-glow {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-12 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white leading-tight">Finanzas, Inversiones & ASTAS</h1>
+                    <p id="currentDateLabel" class="text-[11px] text-slate-400 font-medium capitalize">Cargando fecha...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Save Status Pill -->
+                <div id="syncBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="syncText">Guardado</span>
+                </div>
+
+                <!-- Export / Import Backup -->
+                <button onclick="openBackupModal()" title="Respaldo JSON (Exportar / Importar)" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition border border-slate-700/60 cursor-pointer">
+                    <i data-lucide="database-backup" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Reset Button -->
+                <button onclick="openResetModal()" title="Restablecer datos iniciales" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition border border-slate-700/60 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+
+        <!-- 1. Compact Daily Patience & Self-Improvement Banner -->
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-amber-500/25 p-4 sm:p-5 shadow-lg">
+            <div class="absolute -right-8 -top-8 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        <span>Mensaje Diario de Paciencia y Superación</span>
+                    </div>
+                    <blockquote id="dailyQuoteText" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed">
+                        "La paciencia no es esperar sin hacer nada; es mantener la disciplina financiera hoy sabiendo que cada dólar sembrado construye tu libertad de mañana."
+                    </blockquote>
+                    <p id="dailyQuoteAuthor" class="text-[11px] text-slate-400 font-medium">— Paciencia & Visión</p>
+                </div>
+                <button onclick="nextQuote()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xs font-medium text-amber-300 border border-amber-500/20 transition cursor-pointer shrink-0">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Otra frase</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. Global Compact KPI Summary Bar -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <!-- Total Income -->
+            <div onclick="switchTab('ingresos')" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-medium text-slate-400">Ingreso Total</span>
+                    <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div id="kpiIncome" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">$447.00</div>
+                <p id="kpiBalanceMini" class="text-[11px] text-emerald-400 mt-0.5 font-medium truncate">Libre: $6.32</p>
+            </div>
+
+            <!-- Fixed/Total Expenses -->
+            <div onclick="switchTab('gastos')" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-rose-500/40 transition">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-medium text-slate-400">Gastos del Mes</span>
+                    <i data-lucide="receipt" class="w-4 h-4 text-rose-400"></i>
+                </div>
+                <div id="kpiExpenses" class="text-lg sm:text-xl font-extrabold text-rose-400 tracking-tight">$244.00</div>
+                <p id="kpiExpensesCount" class="text-[11px] text-slate-400 mt-0.5 font-medium truncate">5 gastos registrados</p>
+            </div>
+
+            <!-- ASTAS Deduction -->
+            <div onclick="switchTab('astos')" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-amber-500/40 transition border-amber-500/20">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-medium text-amber-300/90">Fondo ASTAS</span>
+                    <i data-lucide="landmark" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                <div id="kpiAstas" class="text-lg sm:text-xl font-extrabold text-amber-400 tracking-tight">$196.68</div>
+                <p id="kpiAstasSub" class="text-[11px] text-slate-400 mt-0.5 font-medium truncate">+$196.68/mes • 7% anual</p>
+            </div>
+                <div id="kpiAstas" class="text-lg sm:text-xl font-extrabold text-amber-400 tracking-tight">$196.68</div>
+                <p id="kpiAstasSub" class="text-[11px] text-slate-400 mt-0.5 font-medium truncate">44% • 7% anual</p>
+            </div>
+
+            <!-- Investment Portfolio Total -->
+            <div onclick="switchTab('inversiones')" class="glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-sky-500/40 transition border-sky-500/25">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-medium text-sky-300">Portafolio Bolsa</span>
+                    <i data-lucide="candlestick-chart" class="w-4 h-4 text-sky-400"></i>
+                </div>
+                <div id="kpiPortfolioValue" class="text-lg sm:text-xl font-extrabold text-sky-400 tracking-tight">$379.41</div>
+                <p id="kpiPortfolioPnL" class="text-[11px] text-rose-400 mt-0.5 font-medium truncate">-$108.02 (-22.16%)</p>
+            </div>
+        </section>
+
+        <!-- 3. Clean 4-Tab Navigation Bar -->
+        <nav class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-900 border border-slate-800">
+            <button onclick="switchTab('ingresos')" id="tab-ingresos" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+                <span>Ingresos</span>
+            </button>
+            <button onclick="switchTab('gastos')" id="tab-gastos" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Gastos</span>
+            </button>
+            <button onclick="switchTab('inversiones')" id="tab-inversiones" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                <i data-lucide="line-chart" class="w-4 h-4"></i>
+                <span>Inversiones</span>
+            </button>
+            <button onclick="switchTab('astos')" id="tab-astos" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-slate-400 hover:text-white">
+                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                <span>ASTAS</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: INGRESOS                                           -->
+        <!-- ========================================================= -->
+        <section id="panel-ingresos" class="hidden space-y-5">
+            <!-- Base Salary Card -->
+            <div class="glass-card rounded-2xl p-5 border-emerald-500/25">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="briefcase" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Salario Fijo Mensual (Base para ASTAS)</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Sobre este salario base se descuenta automáticamente el <span id="incomeTabPercent" class="text-amber-300 font-semibold">44%</span> de ASTAS.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="relative w-36">
+                            <span class="absolute left-3 top-2.5 text-emerald-400 font-bold text-sm">$</span>
+                            <input type="number" id="baseSalaryInput" step="0.01" min="0" value="447" onchange="updateBaseSalary()" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl pl-7 pr-3 py-2 text-white font-bold text-base focus:outline-none focus:border-emerald-400">
+                        </div>
+                        <button onclick="updateBaseSalary()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+                            Actualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Extra Income Form -->
+            <div class="glass-card rounded-2xl p-5">
+                <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Agregar Ingreso Extra (Uber, Bonos, Ventas...)</span>
+                </h3>
+                <form onsubmit="addIncome(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5">
+                        <input type="text" id="incomeName" required placeholder="Concepto (ej. Uber, Bono, Freelance...)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">$</span>
+                            <input type="number" id="incomeAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <select id="incomeType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-400">
+                            <option value="Extra">Extra</option>
+                            <option value="Fijo">Fijo</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full h-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer">
+                            Añadir
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Incomes List & Net Cashflow Summary -->
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-white">Detalle de Ingresos del Mes</h3>
+                    <div class="flex items-center gap-2">
+                        <span id="incomesTotalBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-xs font-bold">
+                            Total: $447.00
+                        </span>
+                        <span id="netDisposableBadge" class="px-3 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold">
+                            Disponible neto: $6.32
+                        </span>
+                    </div>
+                </div>
+                <div id="incomesList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: GASTOS                                             -->
+        <!-- ========================================================= -->
+        <section id="panel-gastos" class="hidden space-y-5">
+            <!-- Add New Expense Form -->
+            <div class="glass-card rounded-2xl p-5">
+                <h2 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-rose-400"></i>
+                    <span>Agregar Nuevo Gasto</span>
+                </h2>
+                <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5">
+                        <input type="text" id="expenseName" required placeholder="Concepto (ej. Luz, Internet, Comida...)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">$</span>
+                            <input type="number" id="expenseAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <select id="expenseType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-rose-400">
+                            <option value="Fijo">Fijo</option>
+                            <option value="Variable">Variable</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full h-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition cursor-pointer">
+                            Añadir
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Expenses List -->
+            <div class="glass-card rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Detalle de Gastos Mensuales</h3>
+                        <p class="text-xs text-slate-400">Tus 5 gastos fijos ($64, $60, $55, $55, $10) están precargados y son editables.</p>
+                    </div>
+                    <span id="expensesTotalBadge" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25 text-xs font-bold">
+                        Total: $244.00
+                    </span>
+                </div>
+                <div id="expensesList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: INVERSIONES (BOLSA & CRIPTO EN VIVO)               -->
+        <!-- ========================================================= -->
+        <section id="panel-inversiones" class="space-y-5">
+            <!-- Portfolio Overview & Live Sync Header -->
+            <div class="blue-gradient rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Mi Portafolio de Inversiones</h2>
+                            <span id="marketLiveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                <span id="marketLiveDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                <span id="marketLiveText">Conectado a Mercado</span>
+                            </span>
+                        </div>
+                        <p id="lastMarketUpdateLabel" class="text-xs text-slate-300 mt-1">
+                            Seguimiento en tiempo real de tus 9 activos. Registra cada depósito con su precio de compra.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="fetchLiveMarketPrices()" id="refreshPricesBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 text-sky-300 text-xs font-semibold border border-sky-500/30 transition cursor-pointer">
+                            <i data-lucide="refresh-cw" id="refreshPricesIcon" class="w-3.5 h-3.5"></i>
+                            <span>Actualizar precios de bolsa</span>
+                        </button>
+                        <button onclick="openDepositModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Registrar Compra / Depósito</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Portfolio Summary KPIs + Allocation Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
+                        <span class="text-[11px] text-slate-400">Capital Total Invertido</span>
+                        <div id="invTotalInvested" class="text-lg sm:text-xl font-bold text-white mt-0.5">$487.43</div>
+                        <span class="text-[11px] text-slate-500">Suma de tus depósitos ejecutados</span>
+                    </div>
+                    <div class="bg-slate-950/70 rounded-xl p-3.5 border border-sky-500/25">
+                        <span class="text-[11px] text-sky-300">Valor Actual de Mercado</span>
+                        <div id="invTotalCurrent" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">$379.41</div>
+                        <span class="text-[11px] text-slate-400">Calculado con precios actuales</span>
+                    </div>
+                    <div class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800">
+                        <span class="text-[11px] text-slate-400">Retorno Total (Ganancia / Pérdida)</span>
+                        <div id="invTotalReturn" class="text-lg sm:text-xl font-extrabold text-rose-400 mt-0.5">-$108.02 (-22.16%)</div>
+                        <span id="invActivePositionsCount" class="text-[11px] text-slate-400">4 con posición • 5 en seguimiento</span>
+                    </div>
+                </div>
+
+                <!-- Visual Portfolio Distribution Bar -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Distribución del Capital Actual</span>
+                        <span id="allocationLegendText">BTC • SPY • VZ • XRP</span>
+                    </div>
+                    <div id="portfolioDistributionBar" class="w-full h-3 rounded-full bg-slate-900 overflow-hidden flex gap-0.5 p-0.5 border border-slate-800">
+                        <!-- Segments generated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Positions Section -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Mis Activos con Posición</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Toca "+ Depositar" en cualquier activo para sumar una nueva compra y recalcular tu costo promedio.</p>
+                    </div>
+                </div>
+                <div id="activeAssetsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Watchlist / Future Funds Section (IBB, DBA, XLV, ASR, JNJ) -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4 text-amber-400"></i>
+                            <span>En Seguimiento / Próximos Fondos (Sin saldo aún)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Monitoreo en vivo de tus ETFs y acciones seleccionadas. Cuando deposites en alguno, pasará arriba automáticamente.</p>
+                    </div>
+                    <button onclick="openNewTickerModal()" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span>Nuevo Ticker</span>
+                    </button>
+                </div>
+                <div id="watchlistAssetsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Recent Investment Transactions History -->
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
+                        <span>Historial de Depósitos y Compras Registradas</span>
+                    </h3>
+                    <span id="txCountBadge" class="text-xs text-slate-400">0 registros</span>
+                </div>
+                <div id="investmentTransactionsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: ASTAS (44% MENSUAL + 7% ANUAL)                     -->
+        <!-- ========================================================= -->
+        <section id="panel-astos" class="hidden space-y-5">
+            <!-- ASTAS Main Overview & Settings -->
+            <div class="gold-gradient rounded-2xl p-5 sm:p-6 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-amber-500/20 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Fondo ASTAS — Ahorro & Rendimiento 7%</h2>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">7% Anual</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Descuento automático mensual del <strong class="text-amber-300">44%</strong> sobre tu salario base con rendimiento del <strong class="text-emerald-300">7% anual</strong>.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-950/60 px-4 py-2.5 rounded-xl border border-amber-500/20">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Aporte Mensual ASTAS</span>
+                            <span id="astasMonthlyDisplay" class="text-lg sm:text-xl font-extrabold text-amber-400">$196.68</span>
+                        </div>
+                        <div class="h-8 w-px bg-slate-800"></div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Interés Anual (7%)</span>
+                            <span id="astasAnnualInterestDisplay" class="text-lg sm:text-xl font-extrabold text-emerald-400">+$165.21</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable ASTAS Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800">
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Porcentaje Descuento Mensual (%)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="astasPercentInput" step="0.1" min="0" max="100" value="44" oninput="updateAstasSettings()" onchange="updateAstasSettings()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold text-base focus:outline-none focus:border-amber-400">
+                            <span class="text-slate-400 font-bold">%</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Sobre salario fijo (<span id="refSalaryLabel">$447.00</span>)</p>
+                    </div>
+
+                    <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800">
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Tasa de Rendimiento Anual (%)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="astasRateInput" step="0.1" min="0" max="100" value="7" oninput="updateAstasSettings()" onchange="updateAstasSettings()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-emerald-400 font-bold text-base focus:outline-none focus:border-emerald-400">
+                            <span class="text-slate-400 font-bold">%</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Rendimiento anual ASTAS</p>
+                    </div>
+
+                    <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800">
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Saldo Previo Acumulado ($ USD)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-400 font-bold">$</span>
+                            <input type="number" id="astasInitialBalanceInput" step="0.01" min="0" value="0" oninput="updateAstasSettings()" onchange="updateAstasSettings()" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-bold text-base focus:outline-none focus:border-amber-400">
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Ahorros previos que ya tengas en ASTAS</p>
+                    </div>
+                </div>
+
+                <!-- 7% Breakdown Metrics Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+                        <span class="text-xs text-slate-400">Aporte Anual (12 meses)</span>
+                        <div id="astasAnnualContrib" class="text-lg font-bold text-white mt-1">$2,360.16</div>
+                        <span class="text-[11px] text-slate-500">12 × <span id="astasMonthlySmall">$196.68</span></span>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+                        <span class="text-xs text-slate-400">7% Calculado (Año 1)</span>
+                        <div id="astasSimple7" class="text-lg font-bold text-emerald-400 mt-1">+$165.21</div>
+                        <span class="text-[11px] text-slate-500">Rendimiento del 7% sobre capital</span>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800">
+                        <span class="text-xs text-slate-400">Interés Mensual Promedio</span>
+                        <div id="astasMonthlyInterest" class="text-lg font-bold text-amber-300 mt-1">+$13.77</div>
+                        <span class="text-[11px] text-slate-500">Ganancia pasiva promedio/mes</span>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-xl p-4 border border-emerald-500/30">
+                        <span class="text-xs text-emerald-300">Total al Cerrar el Año 1</span>
+                        <div id="astasYear1Total" class="text-lg font-extrabold text-emerald-400 mt-1">$2,525.37</div>
+                        <span class="text-[11px] text-slate-400">Capital + 7% anual</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Year Growth Projection Table -->
+            <div class="glass-card rounded-2xl p-5 sm:p-6">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Proyección de Crecimiento ASTAS al 7% Anual</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Visualiza cómo la paciencia y tu aporte del <span id="projPercentText">44%</span> hacen crecer tu patrimonio cada año.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-3">Plazo</th>
+                                <th class="py-3 px-3">Capital Aportado</th>
+                                <th class="py-3 px-3">Ganancia Interés (7%)</th>
+                                <th class="py-3 px-3 text-right">Saldo Total ASTAS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="astasProjectionBody" class="divide-y divide-slate-800/60 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+
+    <!-- Modal: Register Investment Deposit / Purchase -->
+    <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="arrow-down-circle" class="w-5 h-5 text-emerald-400"></i>
+                    <span>Registrar Depósito / Compra</span>
+                </h3>
+                <button onclick="closeDepositModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitDeposit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Selecciona el Activo</label>
+                    <select id="depositAssetSelect" onchange="onDepositAssetChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Modo de Registro</label>
+                        <select id="depositInputMode" onchange="recalcDepositPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400">
+                            <option value="usd">Por Monto ($ USD)</option>
+                            <option value="qty">Por Cantidad Títulos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="depositValueLabel" class="block text-xs text-slate-400 mb-1">Monto Depositado ($)</label>
+                        <input type="number" id="depositValueInput" required step="any" min="0.00000001" oninput="recalcDepositPreview()" placeholder="Ej. 50.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Precio al que compraste ($ USD por unidad)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">$</span>
+                        <input type="number" id="depositBuyPriceInput" required step="any" min="0.00000001" oninput="recalcDepositPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <!-- Preview box -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Títulos adquiridos en esta orden:</span>
+                        <span id="previewAddedQty" class="font-semibold text-white">0.000000</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Nuevo costo promedio estimado:</span>
+                        <span id="previewNewAvg" class="font-semibold text-emerald-400">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeDepositModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Confirmar Compra</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Asset Price / Position Manually -->
+    <div id="editAssetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="editAssetTitle" class="text-lg font-bold text-white">Ajustar Activo</h3>
+                <button onclick="closeEditAssetModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Precio Actual de Mercado ($ USD)</label>
+                    <input type="number" id="editAssetCurrentPrice" step="any" min="0" class="w-full bg-slate-950 border border-sky-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-sky-400">
+                    <p class="text-[11px] text-slate-500 mt-1">Si el mercado bursátil está cerrado o bloqueado, puedes actualizar su precio aquí.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Cantidad Total Títulos</label>
+                        <input type="number" id="editAssetQty" step="any" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Costo Promedio ($ USD)</label>
+                        <input type="number" id="editAssetAvgCost" step="any" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeEditAssetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button onclick="saveEditAssetModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold cursor-pointer">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add New Ticker -->
+    <div id="newTickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Agregar Nuevo Activo</h3>
+                <button onclick="closeNewTickerModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitNewTicker(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Ticker / Símbolo</label>
+                        <input type="text" id="newTickerSymbol" required placeholder="Ej. AAPL, SOL, VOO" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Tipo</label>
+                        <select id="newTickerType" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+                            <option value="stock">Acción / ETF</option>
+                            <option value="crypto">Criptomoneda</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Nombre del Activo</label>
+                    <input type="text" id="newTickerName" required placeholder="Ej. Apple Inc." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Precio de Referencia Actual ($ USD)</label>
+                    <input type="number" id="newTickerPrice" required step="any" min="0.000001" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeNewTickerModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold cursor-pointer">Agregar Activo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Income / Expense -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="editModalTitle" class="text-lg font-bold text-white">Editar Registro</h3>
+                <button onclick="closeEditModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Concepto / Nombre</label>
+                    <input type="text" id="editItemName" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Monto ($ USD)</label>
+                    <input type="number" id="editItemAmount" step="0.01" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Categoría</label>
+                    <select id="editItemType" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                        <option value="Fijo">Fijo</option>
+                        <option value="Variable">Variable</option>
+                        <option value="Extra">Extra</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button onclick="saveEditModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: JSON Backup Export / Import -->
+    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="database-backup" class="w-5 h-5 text-sky-400"></i>
+                    <span>Respaldo de Datos (JSON)</span>
+                </h3>
+                <button onclick="closeBackupModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Tus datos se guardan automáticamente en este dispositivo y en la nube. También puedes descargar o restaurar una copia de seguridad completa.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Descargar Copia</span>
+                </button>
+                <label class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Cargar Copia</span>
+                    <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+            </div>
+            <div id="backupStatusMsg" class="text-xs text-emerald-400 hidden text-center font-medium"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Reset Confirmation -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center gap-3 text-amber-400">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 class="text-lg font-bold text-white">Restablecer Valores</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                ¿Deseas volver a los valores iniciales? Se restaurará tu salario de <strong>$447.00</strong>, los 5 gastos fijos (<strong>$64, $60, $55, $55, $10</strong>), ASTAS (<strong>44% / 7%</strong>) y los 9 activos de tus capturas.
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">Cancelar</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold cursor-pointer">Restablecer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC & LIVE MARKET DATA                       -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Daily Patience & Self-Improvement Quotes
+        const DAILY_QUOTES = [
+            { text: "La paciencia no es esperar sin hacer nada; es mantener la disciplina financiera hoy sabiendo que cada dólar sembrado construye tu libertad de mañana.", author: "Paciencia & Visión" },
+            { text: "Los grandes patrimonios no nacen de la suerte, sino de la constancia silenciosa de invertir y ahorrar mes a mes sin rendirse.", author: "Disciplina Diaria" },
+            { text: "Cuando el mercado cae, los impacientes venden; los pacientes acumulan activos de calidad a mejores precios.", author: "Mentalidad de Inversionista" },
+            { text: "El interés compuesto y la disciplina premian a quienes tienen la paciencia de dejar que el tiempo haga su trabajo.", author: "Crecimiento Continuo" },
+            { text: "No subestimes el poder de los pasos pequeños: controlar tus gastos hoy es el cimiento de tu tranquilidad financiera.", author: "Control y Enfoque" },
+            { text: "La verdadera superación ocurre cuando tus metas a largo plazo pesan más que tus impulsos del momento.", author: "Mentalidad Fuerte" },
+            { text: "Ahorrar el 44% en ASTAS e invertir con visión requiere carácter; lo que hoy parece esfuerzo, mañana será tu respaldo.", author: "Carácter Financiero" },
+            { text: "El éxito financiero es 80% comportamiento y paciencia, y 20% conocimiento. Vas por el camino correcto.", author: "Hábitos de Éxito" },
+            { text: "La semilla no se convierte en árbol al día siguiente de plantarla. Riega tus inversiones con paciencia cada mes.", author: "Sabiduría Financiera" },
+            { text: "Hoy estás construyendo una versión más fuerte, disciplinada y libre de ti mismo. No te detengas.", author: "Superación Continua" }
+        ];
+
+        // Exact Initial Portfolio extracted from the user's screenshots
+        function getDefaultInvestments() {
+            return [
+                {
+                    id: 'asset-btc',
+                    symbol: 'BTC',
+                    displaySymbol: 'BTCUSD',
+                    name: 'Bitcoin',
+                    type: 'crypto',
+                    coingeckoId: 'bitcoin',
+                    binanceSymbol: 'BTCUSDT',
+                    quantity: 0.00461476,
+                    avgCost: 68794.47685,
+                    currentPrice: 45928.71, // $211.95 / 0.00461476
+                    color: '#f59e0b'
+                },
+                {
+                    id: 'asset-spy',
+                    symbol: 'SPY',
+                    displaySymbol: 'SPY',
+                    name: 'SPDR S&P 500 ETF',
+                    type: 'stock',
+                    quantity: 0.14663,
+                    avgCost: 714.11035, // $104.71 / 0.14663
+                    currentPrice: 725.77, // $106.42 / 0.14663
+                    color: '#10b981'
+                },
+                {
+                    id: 'asset-vz',
+                    symbol: 'VZ',
+                    displaySymbol: 'VZ',
+                    name: 'Verizon Communications',
+                    type: 'stock',
+                    quantity: 1.10571,
+                    avgCost: 45.59062, // $50.41 / 1.10571
+                    currentPrice: 48.54, // $53.67 / 1.10571
+                    color: '#3b82f6'
+                },
+                {
+                    id: 'asset-xrp',
+                    symbol: 'XRP',
+                    displaySymbol: 'XRPUSD',
+                    name: 'Ripple',
+                    type: 'crypto',
+                    coingeckoId: 'ripple',
+                    binanceSymbol: 'XRPUSDT',
+                    quantity: 10.916178,
+                    avgCost: 1.36037, // $14.85 / 10.916178
+                    currentPrice: 0.7310, // $7.98 / 10.916178
+                    color: '#8b5cf6'
+                },
+                {
+                    id: 'asset-ibb',
+                    symbol: 'IBB',
+                    displaySymbol: 'IBB',
+                    name: 'iShares Biotechnology ETF',
+                    type: 'stock',
+                    quantity: 0,
+                    avgCost: 0,
+                    currentPrice: 229.30,
+                    color: '#06b6d4'
+                },
+                {
+                    id: 'asset-dba',
+                    symbol: 'DBA',
+                    displaySymbol: 'DBA',
+                    name: 'Invesco DB Agriculture Fund',
+                    type: 'stock',
+                    quantity: 0,
+                    avgCost: 0,
+                    currentPrice: 26.51,
+                    color: '#84cc16'
+                },
+                {
+                    id: 'asset-xlv',
+                    symbol: 'XLV',
+                    displaySymbol: 'XLV',
+                    name: 'Health Care Select Sector SPDR',
+                    type: 'stock',
+                    quantity: 0,
+                    avgCost: 0,
+                    currentPrice: 185.70,
+                    color: '#ec4899'
+                },
+                {
+                    id: 'asset-asr',
+                    symbol: 'ASR',
+                    displaySymbol: 'ASR',
+                    name: 'Grupo Aeroportuario del Sureste',
+                    type: 'stock',
+                    quantity: 0,
+                    avgCost: 0,
+                    currentPrice: 265.00,
+                    color: '#f97316'
+                },
+                {
+                    id: 'asset-jnj',
+                    symbol: 'JNJ',
+                    displaySymbol: 'JNJ',
+                    name: 'Johnson & Johnson',
+                    type: 'stock',
+                    quantity: 0,
+                    avgCost: 0,
+                    currentPrice: 268.29,
+                    color: '#14b8a6'
+                }
+            ];
+        }
+
+        function getDefaultState() {
+            return {
+                baseSalary: 447.00,
+                astasPercent: 44,
+                astasAnnualRate: 7,
+                astasInitialBalance: 0,
+                extraIncomes: [],
+                expenses: [
+                    { id: 'exp-1', name: 'Gasto Fijo 1', amount: 64.00, type: 'Fijo' },
+                    { id: 'exp-2', name: 'Gasto Fijo 2', amount: 60.00, type: 'Fijo' },
+                    { id: 'exp-3', name: 'Gasto Fijo 3', amount: 55.00, type: 'Fijo' },
+                    { id: 'exp-4', name: 'Gasto Fijo 4', amount: 55.00, type: 'Fijo' },
+                    { id: 'exp-5', name: 'Gasto Fijo 5', amount: 10.00, type: 'Fijo' }
+                ],
+                investments: getDefaultInvestments(),
+                investmentTransactions: [],
+                lastMarketSync: null,
+                updatedAt: Date.now()
+            };
+        }
+
+        let appState = getDefaultState();
+        let currentQuoteIndex = 0;
+        let editingContext = null;
+        let editingAssetId = null;
+
+        // Persistence Setup (LocalStorage + Optional Cloud Sync)
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'finanzas-astas-v2';
+        const LOCAL_STORAGE_KEY = `finanzas_inversiones_astas_v2`;
+
+        function setSyncStatus(status) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncText');
+            const badge = document.getElementById('syncBadge');
+            if (!dot || !text || !badge) return;
+
+            if (status === 'saving') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                text.textContent = 'Guardando...';
+                badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'Guardado';
+                badge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+            }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.baseSalary === 'number') {
+                        appState = { ...getDefaultState(), ...parsed };
+                        if (!Array.isArray(appState.investments) || appState.investments.length === 0) {
+                            appState.investments = getDefaultInvestments();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Error leyendo almacenamiento local:', e);
+            }
+        }
+
+        function saveLocalBackup() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Error guardando almacenamiento local:', e);
+            }
+        }
+
+        async function persistData() {
+            appState.updatedAt = Date.now();
+            saveLocalBackup();
+            setSyncStatus('saving');
+
+            if (db && currentUser) {
+                try {
+                    const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'financeData', 'mainStateV2');
+                    await setDoc(userDocRef, appState);
+                } catch (err) {
+                    console.warn('Sincronización en nube omitida, guardado localmente:', err);
+                }
+            }
+            setTimeout(() => setSyncStatus('saved'), 250);
+        }
+
+        async function initFirebase() {
+            if (typeof __firebase_config === 'undefined') return;
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'financeData', 'mainStateV2');
+                const snap = await getDoc(userDocRef);
+                if (snap.exists()) {
+                    const remoteData = snap.data();
+                    if ((remoteData.updatedAt || 0) > (appState.updatedAt || 0)) {
+                        appState = { ...getDefaultState(), ...remoteData };
+                        saveLocalBackup();
+                        renderAll();
+                    }
+                } else {
+                    await setDoc(userDocRef, appState);
+                }
+
+                onSnapshot(userDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (data.updatedAt && data.updatedAt > (appState.updatedAt || 0)) {
+                            appState = { ...getDefaultState(), ...data };
+                            saveLocalBackup();
+                            renderAll();
+                        }
+                    }
+                }, () => {});
+            } catch (error) {
+                console.warn('Modo local activo.');
+            }
+        }
+
+        // Formatting Helpers
+        function formatUSD(amount, decimals = 2) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(amount || 0);
+        }
+
+        function formatQty(qty) {
+            if (!qty || qty === 0) return '0';
+            if (qty < 1) return Number(qty).toFixed(8).replace(/\.?0+$/, '');
+            return Number(qty).toFixed(5).replace(/\.?0+$/, '');
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Daily Quote Engine
+        function initDailyQuote() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateLabel').textContent = now.toLocaleDateString('es-ES', options);
+
+            const startOfYear = new Date(now.getFullYear(), 0, 0);
+            const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
+            currentQuoteIndex = dayOfYear % DAILY_QUOTES.length;
+            renderQuote();
+        }
+
+        function renderQuote() {
+            const q = DAILY_QUOTES[currentQuoteIndex];
+            document.getElementById('dailyQuoteText').textContent = `"${q.text}"`;
+            document.getElementById('dailyQuoteAuthor').textContent = `— ${q.author}`;
+        }
+
+        window.nextQuote = function() {
+            currentQuoteIndex = (currentQuoteIndex + 1) % DAILY_QUOTES.length;
+            renderQuote();
+        };
+
+        // Tab Switching (4 Clean Tabs)
+        window.switchTab = function(tabName) {
+            const tabs = ['ingresos', 'gastos', 'inversiones', 'astos'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    if (t === 'ingresos') {
+                        btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                    } else if (t === 'gastos') {
+                        btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                    } else if (t === 'inversiones') {
+                        btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-sky-500/15 text-sky-300 border border-sky-500/30';
+                    } else {
+                        btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    }
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+                }
+            });
+        };
+
+        // =========================================================
+        // LIVE MARKET DATA FETCHING (CRYPTO + STOCKS)
+        // =========================================================
+        window.fetchLiveMarketPrices = async function() {
+            const btn = document.getElementById('refreshPricesBtn');
+            const icon = document.getElementById('refreshPricesIcon');
+            const liveText = document.getElementById('marketLiveText');
+            const liveDot = document.getElementById('marketLiveDot');
+
+            if (icon) icon.classList.add('animate-spin');
+            if (btn) btn.disabled = true;
+            if (liveText) liveText.textContent = 'Actualizando bolsa...';
+            if (liveDot) liveDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+
+            let updatedCount = 0;
+
+            // 1. Fetch Crypto Prices (BTC, XRP, etc.) via Binance Public API + CoinGecko Fallback
+            const cryptoAssets = appState.investments.filter(a => a.type === 'crypto');
+            for (const asset of cryptoAssets) {
+                try {
+                    const pair = asset.binanceSymbol || `${asset.symbol.toUpperCase()}USDT`;
+                    const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const price = parseFloat(data.price);
+                        if (!isNaN(price) && price > 0) {
+                            asset.currentPrice = price;
+                            updatedCount++;
+                            continue;
+                        }
+                    }
+                } catch (_) {}
+
+                // Fallback to CoinGecko
+                if (asset.coingeckoId) {
+                    try {
+                        const cgRes = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${asset.coingeckoId}&vs_currencies=usd`);
+                        if (cgRes.ok) {
+                            const cgData = await cgRes.json();
+                            const price = cgData?.[asset.coingeckoId]?.usd;
+                            if (price && price > 0) {
+                                asset.currentPrice = price;
+                                updatedCount++;
+                            }
+                        }
+                    } catch (_) {}
+                }
+            }
+
+            // 2. Fetch Stock / ETF Prices (SPY, VZ, IBB, DBA, XLV, ASR, JNJ) via Yahoo Finance + CORS Proxy
+            const stockAssets = appState.investments.filter(a => a.type === 'stock');
+            for (const asset of stockAssets) {
+                const sym = encodeURIComponent(asset.symbol.toUpperCase());
+                const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=1d`;
+                const proxyUrls = [
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(yahooUrl)}`,
+                    `https://corsproxy.io/?${encodeURIComponent(yahooUrl)}`
+                ];
+
+                for (const pUrl of proxyUrls) {
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 5000);
+                        const resp = await fetch(pUrl, { signal: controller.signal });
+                        clearTimeout(timeoutId);
+                        if (resp.ok) {
+                            const json = await resp.json();
+                            const meta = json?.chart?.result?.[0]?.meta;
+                            const livePrice = meta?.regularMarketPrice;
+                            if (livePrice && !isNaN(livePrice) && livePrice > 0) {
+                                asset.currentPrice = Number(livePrice);
+                                updatedCount++;
+                                break;
+                            }
+                        }
+                    } catch (_) {
+                        // Try next proxy or retain fallback reference price
+                    }
+                }
+            }
+
+            const nowStr = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            appState.lastMarketSync = nowStr;
+
+            if (icon) icon.classList.remove('animate-spin');
+            if (btn) btn.disabled = false;
+            if (liveDot) liveDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            if (liveText) {
+                liveText.textContent = updatedCount > 0
+                    ? `En vivo (${updatedCount}/${appState.investments.length} activos)`
+                    : 'Precios de referencia activos';
+            }
+
+            renderAll();
+            persistData();
+        };
+
+        // =========================================================
+        // RENDER ENTIRE UI
+        // =========================================================
+        function renderAll() {
+            const baseSalary = Number(appState.baseSalary) || 0;
+            const extraSum = appState.extraIncomes.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+            const totalIncome = baseSalary + extraSum;
+
+            const astasPercent = Number(appState.astasPercent) || 0;
+            const astasRate = Number(appState.astasAnnualRate) || 0;
+            const astasInitial = Number(appState.astasInitialBalance) || 0;
+
+            const monthlyAstas = baseSalary * (astasPercent / 100);
+            const totalExpenses = appState.expenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+            const availableBalance = totalIncome - totalExpenses - monthlyAstas;
+
+            // Portfolio Totals
+            let totalInvested = 0;
+            let totalPortfolioValue = 0;
+            let activeCount = 0;
+            let watchCount = 0;
+
+            appState.investments.forEach(asset => {
+                const qty = Number(asset.quantity) || 0;
+                const avg = Number(asset.avgCost) || 0;
+                const cur = Number(asset.currentPrice) || 0;
+                if (qty > 0) {
+                    activeCount++;
+                    totalInvested += qty * avg;
+                    totalPortfolioValue += qty * cur;
+                } else {
+                    watchCount++;
+                }
+            });
+
+            const totalPnL = totalPortfolioValue - totalInvested;
+            const totalPnLPct = totalInvested > 0 ? (totalPnL / totalInvested) * 100 : 0;
+
+            // Update Global Compact KPIs
+            document.getElementById('kpiIncome').textContent = formatUSD(totalIncome);
+            const balMini = document.getElementById('kpiBalanceMini');
+            balMini.textContent = `Libre: ${formatUSD(availableBalance)}`;
+            balMini.className = availableBalance >= 0
+                ? 'text-[11px] text-emerald-400 mt-0.5 font-medium truncate'
+                : 'text-[11px] text-rose-400 mt-0.5 font-medium truncate';
+
+            document.getElementById('kpiExpenses').textContent = formatUSD(totalExpenses);
+            document.getElementById('kpiExpensesCount').textContent = `${appState.expenses.length} gasto${appState.expenses.length === 1 ? '' : 's'}`;
+
+            const totalCurrentAstas = astasInitial + monthlyAstas;
+            document.getElementById('kpiAstas').textContent = formatUSD(totalCurrentAstas);
+            document.getElementById('kpiAstasSub').textContent = astasInitial > 0
+                ? `Previo ${formatUSD(astasInitial)} + ${formatUSD(monthlyAstas)}/mes`
+                : `${formatUSD(monthlyAstas)}/mes (${astasPercent}%) • ${astasRate}% anual`;
+
+            document.getElementById('kpiPortfolioValue').textContent = formatUSD(totalPortfolioValue);
+            const kpiPortPnL = document.getElementById('kpiPortfolioPnL');
+            const pnlSign = totalPnL >= 0 ? '+' : '';
+            kpiPortPnL.textContent = `${pnlSign}${formatUSD(totalPnL)} (${pnlSign}${totalPnLPct.toFixed(2)}%)`;
+            kpiPortPnL.className = totalPnL >= 0
+                ? 'text-[11px] text-emerald-400 mt-0.5 font-medium truncate'
+                : 'text-[11px] text-rose-400 mt-0.5 font-medium truncate';
+
+            // Update Investments Tab
+            document.getElementById('invTotalInvested').textContent = formatUSD(totalInvested);
+            document.getElementById('invTotalCurrent').textContent = formatUSD(totalPortfolioValue);
+            const invRetEl = document.getElementById('invTotalReturn');
+            invRetEl.textContent = `${pnlSign}${formatUSD(totalPnL)} (${pnlSign}${totalPnLPct.toFixed(2)}%)`;
+            invRetEl.className = totalPnL >= 0
+                ? 'text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5'
+                : 'text-lg sm:text-xl font-extrabold text-rose-400 mt-0.5';
+            document.getElementById('invActivePositionsCount').textContent = `${activeCount} con posición • ${watchCount} en seguimiento`;
+
+            if (appState.lastMarketSync) {
+                document.getElementById('lastMarketUpdateLabel').textContent = `Última sincronización de precios: ${appState.lastMarketSync} • Registra tus depósitos cuando compres.`;
+            }
+
+            // Portfolio Distribution Bar
+            const distBar = document.getElementById('portfolioDistributionBar');
+            const distLegend = document.getElementById('allocationLegendText');
+            distBar.innerHTML = '';
+            const heldAssets = appState.investments.filter(a => (Number(a.quantity) || 0) > 0);
+            if (heldAssets.length > 0 && totalPortfolioValue > 0) {
+                const legendParts = [];
+                heldAssets.forEach(asset => {
+                    const val = asset.quantity * asset.currentPrice;
+                    const pct = (val / totalPortfolioValue) * 100;
+                    const seg = document.createElement('div');
+                    seg.style.width = `${Math.max(pct, 2)}%`;
+                    seg.style.backgroundColor = asset.color || '#38bdf8';
+                    seg.className = 'h-full rounded-full transition-all';
+                    seg.title = `${asset.symbol}: ${formatUSD(val)} (${pct.toFixed(1)}%)`;
+                    distBar.appendChild(seg);
+                    legendParts.push(`${asset.symbol} ${pct.toFixed(0)}%`);
+                });
+                distLegend.textContent = legendParts.join(' • ');
+            } else {
+                distLegend.textContent = 'Sin posiciones activas';
+            }
+
+            // Render Active Assets & Watchlist Assets
+            const activeListEl = document.getElementById('activeAssetsList');
+            const watchListEl = document.getElementById('watchlistAssetsList');
+            activeListEl.innerHTML = '';
+            watchListEl.innerHTML = '';
+
+            appState.investments.forEach(asset => {
+                const qty = Number(asset.quantity) || 0;
+                const avg = Number(asset.avgCost) || 0;
+                const cur = Number(asset.currentPrice) || 0;
+
+                if (qty > 0) {
+                    const invested = qty * avg;
+                    const marketVal = qty * cur;
+                    const pnl = marketVal - invested;
+                    const pnlPct = invested > 0 ? (pnl / invested) * 100 : 0;
+                    const isPos = pnl >= 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-900/95 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 space-y-3 transition';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs text-white shrink-0 shadow-inner" style="background-color: ${asset.color}25; border: 1px solid ${asset.color}60; color: ${asset.color}">
+                                    ${escapeHTML(asset.symbol)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-sm text-white">${escapeHTML(asset.displaySymbol || asset.symbol)}</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 uppercase">${asset.type === 'crypto' ? 'Cripto' : 'Bolsa'}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 truncate">${escapeHTML(asset.name)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-base font-extrabold text-white">${formatUSD(marketVal)}</div>
+                                <div class="text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
+                                    ${isPos ? '+' : ''}${formatUSD(pnl)} (${isPos ? '+' : ''}${pnlPct.toFixed(2)}%)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-[11px]">
+                            <div>
+                                <span class="text-slate-500 block">Títulos</span>
+                                <span class="font-semibold text-slate-200">${formatQty(qty)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block">Costo Prom.</span>
+                                <span class="font-semibold text-slate-200">${formatUSD(avg, avg < 10 ? 4 : 2)}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-500 block">Precio Actual</span>
+                                <span class="font-semibold text-sky-300">${formatUSD(cur, cur < 10 ? 4 : 2)}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-[11px] text-slate-400">Invertido: <strong class="text-slate-200">${formatUSD(invested)}</strong></span>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openEditAssetModal('${asset.id}')" title="Editar precio o posición" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="openDepositModal('${asset.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition cursor-pointer">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Depositar</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    activeListEl.appendChild(card);
+                } else {
+                    const wCard = document.createElement('div');
+                    wCard.className = 'bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 flex flex-col justify-between gap-3 transition';
+                    wCard.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0" style="background-color: ${asset.color}20; border: 1px solid ${asset.color}50; color: ${asset.color}">
+                                    ${escapeHTML(asset.symbol)}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="font-bold text-sm text-white block">${escapeHTML(asset.symbol)}</span>
+                                    <p class="text-[11px] text-slate-400 truncate">${escapeHTML(asset.name)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-sm font-extrabold text-sky-300 block">${formatUSD(cur, cur < 10 ? 4 : 2)}</span>
+                                <span class="text-[10px] text-slate-500">Precio ref.</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/70">
+                            <button onclick="openEditAssetModal('${asset.id}')" class="text-[11px] text-slate-400 hover:text-white inline-flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="pencil" class="w-3 h-3"></i>
+                                <span>Ajustar precio</span>
+                            </button>
+                            <button onclick="openDepositModal('${asset.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition cursor-pointer">
+                                <i data-lucide="plus" class="w-3 h-3"></i>
+                                <span>Comprar / Depositar</span>
+                            </button>
+                        </div>
+                    `;
+                    watchListEl.appendChild(wCard);
+                }
+            });
+
+            // Render Investment Transactions History
+            const txListEl = document.getElementById('investmentTransactionsList');
+            const txCountBadge = document.getElementById('txCountBadge');
+            const txs = appState.investmentTransactions || [];
+            txCountBadge.textContent = `${txs.length} registro${txs.length === 1 ? '' : 's'}`;
+            txListEl.innerHTML = '';
+
+            if (txs.length === 0) {
+                txListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Aún no has registrado nuevos depósitos desde la app. Usa "+ Registrar Compra / Depósito" cuando inviertas.</p>`;
+            } else {
+                [...txs].reverse().forEach(tx => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">${escapeHTML(tx.symbol)}</span>
+                            <div>
+                                <p class="text-slate-200 font-medium">+${formatQty(tx.quantity)} títulos @ ${formatUSD(tx.buyPrice, tx.buyPrice < 10 ? 4 : 2)}</p>
+                                <span class="text-[10px] text-slate-500">${escapeHTML(tx.dateLabel || '')}</span>
+                            </div>
+                        </div>
+                        <span class="font-bold text-white">${formatUSD(tx.usdAmount)}</span>
+                    `;
+                    txListEl.appendChild(row);
+                });
+            }
+
+            // Update ASTAS Section
+            const activeEl = document.activeElement;
+            if (activeEl?.id !== 'astasPercentInput') {
+                document.getElementById('astasPercentInput').value = astasPercent;
+            }
+            if (activeEl?.id !== 'astasRateInput') {
+                document.getElementById('astasRateInput').value = astasRate;
+            }
+            if (activeEl?.id !== 'astasInitialBalanceInput') {
+                document.getElementById('astasInitialBalanceInput').value = astasInitial > 0 ? astasInitial : '';
+            }
+            document.getElementById('refSalaryLabel').textContent = formatUSD(baseSalary);
+            document.getElementById('incomeTabPercent').textContent = `${astasPercent}%`;
+            document.getElementById('projPercentText').textContent = `${astasPercent}%`;
+
+            const annualContrib = monthlyAstas * 12;
+            const totalBaseForYear1 = astasInitial + annualContrib;
+            const annualInterest7 = totalBaseForYear1 * (astasRate / 100);
+            const monthlyAvgInterest = annualInterest7 / 12;
+            const year1Total = totalBaseForYear1 + annualInterest7;
+
+            document.getElementById('astasMonthlyDisplay').textContent = formatUSD(monthlyAstas);
+            document.getElementById('astasAnnualInterestDisplay').textContent = `+${formatUSD(annualInterest7)}`;
+            document.getElementById('astasAnnualContrib').textContent = formatUSD(annualContrib);
+            document.getElementById('astasMonthlySmall').textContent = formatUSD(monthlyAstas);
+            document.getElementById('astasSimple7').textContent = `+${formatUSD(annualInterest7)}`;
+            document.getElementById('astasMonthlyInterest').textContent = `+${formatUSD(monthlyAvgInterest)}`;
+            document.getElementById('astasYear1Total').textContent = formatUSD(year1Total);
+
+            const yearsList = [1, 2, 3, 5, 10];
+            const projBody = document.getElementById('astasProjectionBody');
+            projBody.innerHTML = '';
+
+            yearsList.forEach(yr => {
+                let runningTotal = astasInitial;
+                let totalContributed = astasInitial;
+                for (let y = 1; y <= yr; y++) {
+                    runningTotal += annualContrib;
+                    totalContributed += annualContrib;
+                    runningTotal += runningTotal * (astasRate / 100);
+                }
+                const earnedInterest = runningTotal - totalContributed;
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-semibold text-white">${yr} ${yr === 1 ? 'Año' : 'Años'}</td>
+                    <td class="py-3 px-3 text-slate-300">${formatUSD(totalContributed)}</td>
+                    <td class="py-3 px-3 font-semibold text-emerald-400">+${formatUSD(earnedInterest)}</td>
+                    <td class="py-3 px-3 text-right font-extrabold text-amber-300">${formatUSD(runningTotal)}</td>
+                `;
+                projBody.appendChild(tr);
+            });
+
+            // Render Expenses List
+            document.getElementById('expensesTotalBadge').textContent = `Total: ${formatUSD(totalExpenses)}`;
+            const expListEl = document.getElementById('expensesList');
+            expListEl.innerHTML = '';
+            if (appState.expenses.length === 0) {
+                expListEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">No hay gastos registrados aún.</p>`;
+            } else {
+                appState.expenses.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition';
+                    div.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                                <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">${escapeHTML(item.type || 'Fijo')}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                            <span class="text-sm sm:text-base font-bold text-rose-400">${formatUSD(item.amount)}</span>
+                            <button onclick="openEditModal('expense', '${item.id}')" title="Editar" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteExpense('${item.id}')" title="Eliminar" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    `;
+                    expListEl.appendChild(div);
+                });
+            }
+
+            // Render Incomes List
+            document.getElementById('baseSalaryInput').value = baseSalary;
+            document.getElementById('incomesTotalBadge').textContent = `Total: ${formatUSD(totalIncome)}`;
+            document.getElementById('netDisposableBadge').textContent = `Disponible neto: ${formatUSD(availableBalance)}`;
+            const incListEl = document.getElementById('incomesList');
+            incListEl.innerHTML = '';
+
+            const baseCard = document.createElement('div');
+            baseCard.className = 'flex items-center justify-between p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30';
+            baseCard.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white">Salario Fijo Mensual</p>
+                        <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Base cálculo ASTAS (${astasPercent}%)</span>
+                    </div>
+                </div>
+                <span class="text-sm sm:text-base font-extrabold text-emerald-400">${formatUSD(baseSalary)}</span>
+            `;
+            incListEl.appendChild(baseCard);
+
+            appState.extraIncomes.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</p>
+                            <span class="inline-block text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">${escapeHTML(item.type || 'Extra')}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <span class="text-sm sm:text-base font-bold text-emerald-400">${formatUSD(item.amount)}</span>
+                        <button onclick="openEditModal('income', '${item.id}')" title="Editar" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteIncome('${item.id}')" title="Eliminar" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                incListEl.appendChild(div);
+            });
+
+            lucide.createIcons();
+        }
+
+        // =========================================================
+        // INVESTMENT DEPOSIT & WEIGHTED AVERAGE COST LOGIC
+        // =========================================================
+        window.openDepositModal = function(preselectedAssetId = null) {
+            const select = document.getElementById('depositAssetSelect');
+            select.innerHTML = '';
+            appState.investments.forEach(asset => {
+                const opt = document.createElement('option');
+                opt.value = asset.id;
+                opt.textContent = `${asset.symbol} — ${asset.name}`;
+                select.appendChild(opt);
+            });
+
+            if (preselectedAssetId) {
+                select.value = preselectedAssetId;
+            }
+            document.getElementById('depositValueInput').value = '';
+            onDepositAssetChange();
+
+            const modal = document.getElementById('depositModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDepositModal = function() {
+            const modal = document.getElementById('depositModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.onDepositAssetChange = function() {
+            const assetId = document.getElementById('depositAssetSelect').value;
+            const asset = appState.investments.find(a => a.id === assetId);
+            if (asset) {
+                document.getElementById('depositBuyPriceInput').value = asset.currentPrice || '';
+            }
+            recalcDepositPreview();
+        };
+
+        window.recalcDepositPreview = function() {
+            const assetId = document.getElementById('depositAssetSelect').value;
+            const asset = appState.investments.find(a => a.id === assetId);
+            const mode = document.getElementById('depositInputMode').value;
+            const valLabel = document.getElementById('depositValueLabel');
+            valLabel.textContent = mode === 'usd' ? 'Monto Depositado ($)' : 'Cantidad de Títulos';
+
+            const inputVal = parseFloat(document.getElementById('depositValueInput').value) || 0;
+            const buyPrice = parseFloat(document.getElementById('depositBuyPriceInput').value) || 0;
+
+            let addedQty = 0;
+            let addedUsd = 0;
+            if (buyPrice > 0 && inputVal > 0) {
+                if (mode === 'usd') {
+                    addedUsd = inputVal;
+                    addedQty = inputVal / buyPrice;
+                } else {
+                    addedQty = inputVal;
+                    addedUsd = inputVal * buyPrice;
+                }
+            }
+
+            const prevQty = asset ? (Number(asset.quantity) || 0) : 0;
+            const prevCost = prevQty * (asset ? (Number(asset.avgCost) || 0) : 0);
+            const newTotalQty = prevQty + addedQty;
+            const newAvgCost = newTotalQty > 0 ? (prevCost + addedUsd) / newTotalQty : buyPrice;
+
+            document.getElementById('previewAddedQty').textContent = formatQty(addedQty);
+            document.getElementById('previewNewAvg').textContent = formatUSD(newAvgCost, newAvgCost < 10 ? 4 : 2);
+        };
+
+        window.submitDeposit = function(e) {
+            e.preventDefault();
+            const assetId = document.getElementById('depositAssetSelect').value;
+            const asset = appState.investments.find(a => a.id === assetId);
+            if (!asset) return;
+
+            const mode = document.getElementById('depositInputMode').value;
+            const inputVal = parseFloat(document.getElementById('depositValueInput').value);
+            const buyPrice = parseFloat(document.getElementById('depositBuyPriceInput').value);
+
+            if (isNaN(inputVal) || inputVal <= 0 || isNaN(buyPrice) || buyPrice <= 0) return;
+
+            let addedQty = 0;
+            let addedUsd = 0;
+            if (mode === 'usd') {
+                addedUsd = inputVal;
+                addedQty = inputVal / buyPrice;
+            } else {
+                addedQty = inputVal;
+                addedUsd = inputVal * buyPrice;
+            }
+
+            const prevQty = Number(asset.quantity) || 0;
+            const prevCost = prevQty * (Number(asset.avgCost) || 0);
+            const newTotalQty = prevQty + addedQty;
+            const newAvgCost = (prevCost + addedUsd) / newTotalQty;
+
+            asset.quantity = newTotalQty;
+            asset.avgCost = newAvgCost;
+            // If currentPrice was 0, initialize with buyPrice
+            if (!asset.currentPrice || asset.currentPrice <= 0) {
+                asset.currentPrice = buyPrice;
+            }
+
+            if (!Array.isArray(appState.investmentTransactions)) {
+                appState.investmentTransactions = [];
+            }
+            appState.investmentTransactions.push({
+                id: 'tx-' + Date.now(),
+                symbol: asset.symbol,
+                quantity: addedQty,
+                buyPrice: buyPrice,
+                usdAmount: addedUsd,
+                dateLabel: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+            });
+
+            closeDepositModal();
+            renderAll();
+            persistData();
+        };
+
+        // Edit Asset Price / Position Modal
+        window.openEditAssetModal = function(assetId) {
+            const asset = appState.investments.find(a => a.id === assetId);
+            if (!asset) return;
+            editingAssetId = assetId;
+
+            document.getElementById('editAssetTitle').textContent = `Ajustar ${asset.symbol} (${asset.name})`;
+            document.getElementById('editAssetCurrentPrice').value = asset.currentPrice || 0;
+            document.getElementById('editAssetQty').value = asset.quantity || 0;
+            document.getElementById('editAssetAvgCost').value = asset.avgCost || 0;
+
+            const modal = document.getElementById('editAssetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeEditAssetModal = function() {
+            const modal = document.getElementById('editAssetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingAssetId = null;
+        };
+
+        window.saveEditAssetModal = function() {
+            if (!editingAssetId) return;
+            const asset = appState.investments.find(a => a.id === editingAssetId);
+            if (!asset) return;
+
+            const curPrice = parseFloat(document.getElementById('editAssetCurrentPrice').value);
+            const qty = parseFloat(document.getElementById('editAssetQty').value);
+            const avgCost = parseFloat(document.getElementById('editAssetAvgCost').value);
+
+            if (!isNaN(curPrice) && curPrice >= 0) asset.currentPrice = curPrice;
+            if (!isNaN(qty) && qty >= 0) asset.quantity = qty;
+            if (!isNaN(avgCost) && avgCost >= 0) asset.avgCost = avgCost;
+
+            closeEditAssetModal();
+            renderAll();
+            persistData();
+        };
+
+        // Add New Ticker Modal
+        window.openNewTickerModal = function() {
+            document.getElementById('newTickerSymbol').value = '';
+            document.getElementById('newTickerName').value = '';
+            document.getElementById('newTickerPrice').value = '';
+            const modal = document.getElementById('newTickerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeNewTickerModal = function() {
+            const modal = document.getElementById('newTickerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.submitNewTicker = function(e) {
+            e.preventDefault();
+            const sym = document.getElementById('newTickerSymbol').value.trim().toUpperCase();
+            const type = document.getElementById('newTickerType').value;
+            const name = document.getElementById('newTickerName').value.trim();
+            const price = parseFloat(document.getElementById('newTickerPrice').value);
+
+            if (!sym || !name || isNaN(price) || price <= 0) return;
+
+            const palette = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa', '#f472b6', '#fb923c'];
+            const color = palette[appState.investments.length % palette.length];
+
+            appState.investments.push({
+                id: 'asset-' + Date.now(),
+                symbol: sym,
+                displaySymbol: type === 'crypto' ? `${sym}USD` : sym,
+                name,
+                type,
+                binanceSymbol: type === 'crypto' ? `${sym}USDT` : undefined,
+                quantity: 0,
+                avgCost: 0,
+                currentPrice: price,
+                color
+            });
+
+            closeNewTickerModal();
+            renderAll();
+            persistData();
+        };
+
+        // =========================================================
+        // ASTAS, INCOME & EXPENSE ACTIONS
+        // =========================================================
+        window.updateAstasSettings = function() {
+            const pct = parseFloat(document.getElementById('astasPercentInput').value);
+            const rate = parseFloat(document.getElementById('astasRateInput').value);
+            const initBal = parseFloat(document.getElementById('astasInitialBalanceInput').value);
+
+            appState.astasPercent = isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
+            appState.astasAnnualRate = isNaN(rate) ? 0 : Math.max(0, rate);
+            appState.astasInitialBalance = isNaN(initBal) ? 0 : Math.max(0, initBal);
+
+            renderAll();
+            persistData();
+        };
+
+        window.updateBaseSalary = function() {
+            const val = parseFloat(document.getElementById('baseSalaryInput').value);
+            if (!isNaN(val) && val >= 0) {
+                appState.baseSalary = val;
+                renderAll();
+                persistData();
+            }
+        };
+
+        window.addExpense = function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('expenseName');
+            const amountInput = document.getElementById('expenseAmount');
+            const typeInput = document.getElementById('expenseType');
+
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            appState.expenses.push({
+                id: 'exp-' + Date.now(),
+                name,
+                amount,
+                type: typeInput.value
+            });
+
+            nameInput.value = '';
+            amountInput.value = '';
+            renderAll();
+            persistData();
+        };
+
+        window.deleteExpense = function(id) {
+            appState.expenses = appState.expenses.filter(item => item.id !== id);
+            renderAll();
+            persistData();
+        };
+
+        window.addIncome = function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('incomeName');
+            const amountInput = document.getElementById('incomeAmount');
+            const typeInput = document.getElementById('incomeType');
+
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            appState.extraIncomes.push({
+                id: 'inc-' + Date.now(),
+                name,
+                amount,
+                type: typeInput.value
+            });
+
+            nameInput.value = '';
+            amountInput.value = '';
+            renderAll();
+            persistData();
+        };
+
+        window.deleteIncome = function(id) {
+            appState.extraIncomes = appState.extraIncomes.filter(item => item.id !== id);
+            renderAll();
+            persistData();
+        };
+
+        // Edit Modal (Income / Expense)
+        window.openEditModal = function(category, id) {
+            editingContext = { category, id };
+            const list = category === 'expense' ? appState.expenses : appState.extraIncomes;
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+
+            document.getElementById('editModalTitle').textContent = category === 'expense' ? 'Editar Gasto' : 'Editar Ingreso';
+            document.getElementById('editItemName').value = item.name;
+            document.getElementById('editItemAmount').value = item.amount;
+            document.getElementById('editItemType').value = item.type || (category === 'expense' ? 'Fijo' : 'Extra');
+
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeEditModal = function() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingContext = null;
+        };
+
+        window.saveEditModal = function() {
+            if (!editingContext) return;
+            const name = document.getElementById('editItemName').value.trim();
+            const amount = parseFloat(document.getElementById('editItemAmount').value);
+            const type = document.getElementById('editItemType').value;
+
+            if (!name || isNaN(amount) || amount < 0) return;
+
+            const list = editingContext.category === 'expense' ? appState.expenses : appState.extraIncomes;
+            const idx = list.findIndex(x => x.id === editingContext.id);
+            if (idx !== -1) {
+                list[idx] = { ...list[idx], name, amount, type };
+            }
+
+            closeEditModal();
+            renderAll();
+            persistData();
+        };
+
+        // JSON Backup Modal
+        window.openBackupModal = function() {
+            document.getElementById('backupStatusMsg').classList.add('hidden');
+            const modal = document.getElementById('backupModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeBackupModal = function() {
+            const modal = document.getElementById('backupModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.exportBackupJSON = function() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `respaldo_finanzas_astas_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            const msg = document.getElementById('backupStatusMsg');
+            msg.textContent = 'Copia de seguridad descargada correctamente.';
+            msg.classList.remove('hidden');
+        };
+
+        window.importBackupJSON = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && typeof parsed.baseSalary === 'number') {
+                        appState = { ...getDefaultState(), ...parsed };
+                        renderAll();
+                        persistData();
+                        const msg = document.getElementById('backupStatusMsg');
+                        msg.textContent = '¡Datos restaurados con éxito!';
+                        msg.classList.remove('hidden');
+                    }
+                } catch (_) {
+                    const msg = document.getElementById('backupStatusMsg');
+                    msg.textContent = 'Archivo JSON inválido.';
+                    msg.classList.remove('hidden');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // Reset Modal
+        window.openResetModal = function() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResetModal = function() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.confirmResetData = function() {
+            appState = getDefaultState();
+            closeResetModal();
+            renderAll();
+            persistData();
+            fetchLiveMarketPrices();
+        };
+
+        // Bootstrap App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalBackup();
+            initDailyQuote();
+            renderAll();
+            initFirebase();
+            fetchLiveMarketPrices();
+        });
+    </script>
+</body>
+</html>
